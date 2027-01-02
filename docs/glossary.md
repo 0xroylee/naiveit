@@ -13,7 +13,7 @@ This page explains each name in Naiveit in plain words. The groups follow the or
 | **Base** | The body a new puppet starts from: `courier` (the default), `clerk` or `attendant`. |
 | **Build** | A slider in Cast that changes the shape of a biped. In the recipe, `build` runs from 0 for the original figure to 1 for a stout version of the same figure. |
 | **Cast** | The puppets that already come with Naiveit. See them with `naiveit cast list`. |
-| **Parts** | Heads, hair, outfits and accessories you can swap. See them with `naiveit parts list`. |
+| **Parts** | Heads, hair, outfits and accessories you can swap. For example, choose a woman's face, a low bun, a kurta or a sari. See all the choices with `naiveit parts list`. |
 | **Recipe** | The file `src/recipe.json` in your puppet's folder. It remembers your choices: base, sizes, head, cap and so on. |
 | **Contact sheet**, **character sheet** | One picture that shows your puppet from several sides. `naiveit character sheet <name>` saves it. |
 | **Sculta** | A text format that describes a 3D shape. Files end in `.sculta`. Naiveit turns them into the wooden models. [Sculta on GitHub](https://github.com/wrong-nebula/sculta). |

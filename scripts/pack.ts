@@ -26,6 +26,7 @@ try {
       'examples/meadow',
       'examples/jaipur-express', // The standalone bus demo has its own browser build.
       'examples/zero-to-sheep', // This demo film is never a CLI template.
+      'examples/horn-ok-please', // The rhythm game is a standalone example.
       'examples/skit/public/models',
       'examples/flair/public/models',
       'examples/studio/public/models',

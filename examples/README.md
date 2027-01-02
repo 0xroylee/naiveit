@@ -31,6 +31,10 @@ naiveit --help
 
 You can also invoke `/path/to/naiveit/bin/naiveit` directly without changing `PATH`. To use the skills in another workspace, run `naiveit init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
 
+## Horn OK Please
+
+[Drive the rhythm bus](horn-ok-please/README.md) from this checkout. Tap left or right to pick up wooden puppets, then tap both sides to sound the horn. The roof band joins as you collect riders. The example includes an original one-minute track, a playable chart and a film take.
+
 ## Replace the rabbit
 
 In **chomp**, inspect the [fox](buddy.svg), import it, then restart the preview.

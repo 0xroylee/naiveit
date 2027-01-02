@@ -1,0 +1,22 @@
+# Centre part combed behind the ears. The coil sits below the cap band.
+units("mm")
+smooth(38)
+def ring(x,y,w,d) = [(x+w*cos(2*pi*i/32),y+d*sin(2*pi*i/32)) for i in range(32)]
+def orb(x,y,z,w,d,h) = sphere(1,segs=32,rings=16) | scale(w,d,h) | move(x,y,z)
+def hair(g) = g | mat("ebony",color=(0.153,0.091,0.081),roughness=0.92)
+def ridge(g) = g | mat("walnut",color=(0.266,0.159,0.125),roughness=0.89)
+def tie(g) = g | mat("madder",color=(0.692,0.205,0.127),roughness=0.94)
+
+nape = hair(loft([(1107,ring(0,69,45,24)),(1130,ring(0,63,80,47)),(1182,ring(0,49,110,72)),(1237,ring(0,30,123,93)),(1290,ring(0,18,118,95)),(1327,ring(0,9,90,84)),(1346,ring(0,7,47,51)),(1351,ring(0,7,13,18))]))
+lockL = hair(loft([(1181,ring(107,-25,6,9)),(1215,ring(109,-19,15,36)),(1249,ring(99,-34,23,45)),(1273,ring(72,-48,47,46)),(1299,ring(58,-48,54,55)),(1323,ring(49,-30,46,57)),(1341,ring(33,-13,34,47)),(1349,ring(23,-4,20,25))]))
+lockR = lockL | scale(-1,1,1)
+combL = ridge(tube([(7,-90,1307),(24,-98,1300),(48,-101,1291),(73,-94,1280),(94,-78,1266),(110,-56,1248),(119,-25,1232)],r=3))
+combR = combL | scale(-1,1,1)
+sweepL = ridge(tube([(21,-58,1339),(41,-66,1330),(72,-70,1319),(97,-56,1301),(113,-30,1281),(120,1,1263),(119,34,1244),(110,67,1222),(91,89,1207),(62,107,1195)],r=3.6))
+sweepR = sweepL | scale(-1,1,1)
+band = tie(orb(0,117,1172,62,28,56))
+bun = hair(orb(0,150,1168,75,58,70))
+coil = ridge(tube([(63*cos(i*pi/18),150+32,1168+57*sin(i*pi/18)) for i in range(36)],r=6,closed=true))
+knot = hair(orb(0,191,1168,49,23,44))
+turn = ridge(tube([(35*cos(i*pi/18),206,1168+31*sin(i*pi/18)) for i in range(29)],r=4))
+group("head",["nape","lockL","lockR","combL","combR","sweepL","sweepR","band","bun","coil","knot","turn"],pivot=(0,0,1035))

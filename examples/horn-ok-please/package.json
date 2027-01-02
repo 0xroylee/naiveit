@@ -1,0 +1,23 @@
+{
+  "name": "naiveit-horn-ok-please",
+  "private": true,
+  "type": "module",
+  "naiveit": {
+    "project": "story"
+  },
+  "scripts": {
+    "assets": "bun art/build.ts",
+    "dev": "bun run assets && vite",
+    "build": "bun run assets && tsc --noEmit && vite build",
+    "check": "bun run assets && tsc --noEmit && if test -d tests; then bun test ./tests; fi"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "sculta-3d": "0.6.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

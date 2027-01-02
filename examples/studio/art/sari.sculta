@@ -1,0 +1,50 @@
+# Madder cotton sari, ochre woven border, aubergine blouse. Z up, -Y forward.
+units("mm")
+smooth(38)
+def ring(x,y,w,d) = [(x+w*cos(2*pi*i/32),y+d*sin(2*pi*i/32)) for i in range(32)]
+def cotton(g) = g | mat("madder",color=(0.758,0.234,0.166),roughness=0.94)
+def blouse(g) = g | mat("aubergine",color=(0.329,0.155,0.233),roughness=0.95)
+def piping(g) = g | mat("lac",color=(0.497,0.113,0.152),roughness=0.92)
+def border(g) = g | mat("marigold",color=(0.962,0.665,0.205),roughness=0.9)
+def skin(g) = g | mat("limewood",color=(0.85,0.595,0.411),roughness=0.87)
+
+coat = blouse(loft([(567,ring(0,0,128,81)),(621,ring(0,0,122,77)),(702,ring(0,0,112,70)),(801,ring(0,0,119,75)),(860,ring(0,0,126,81)),(905,ring(0,0,143,86)),(965,ring(0,0,158,83)),(985,ring(0,0,158,80)),(1005,ring(0,0,141,66)),(1026,ring(0,0,67,54)),(1031,ring(0,0,55,51))]))
+neckline = border(tube([(81*sin(i*pi/24),-65*cos(i*pi/24),1018-10*cos(i*pi/24)) for i in range(48)],r=5,closed=true))
+wrap = cotton(loft([(561,ring(0,0,135,87)),(620,ring(0,0,129,82)),(674,ring(0,0,123,78)),(711,ring(0,0,120,76)),(721,ring(0,0,113,71))]))
+
+# Each row of the pallu sweeps an arc of the blouse from right waist to left shoulder.
+def arc(w,d,a,b) = [(w*sin(a+(b-a)*i/16),-d*cos(a+(b-a)*i/16)) for i in range(17)] + [((w-12)*sin(b+(a-b)*i/16),-(d-12)*cos(b+(a-b)*i/16)) for i in range(17)]
+pallu = cotton(loft([(669,arc(121,81,-1.5,-0.45)),(718,arc(123,83,-1.45,0.08)),(801,arc(128,85,-0.75,0.78)),(905,arc(152,96,-0.02,1.11)),(965,arc(167,93,0.41,1.19)),(1005,arc(150,76,0.52,1.34)),(1024,arc(143,57,0.55,1.39))]))
+gold = border(loft([(680,arc(125,86,-1.49,-1.26)),(718,arc(127,88,-1.45,-1.22)),(801,arc(132,90,-0.75,-0.57)),(905,arc(156,101,-0.02,0.13)),(965,arc(171,98,0.41,0.55)),(1005,arc(154,81,0.52,0.66)),(1025,arc(147,62,0.55,0.71))]))
+fold = piping(tube([(-85,-61,712),(-38,-82,801),(46,-92,905),(108,-71,965),(111,-52,1005),(112,-34,1024)],r=4))
+shoulder = cotton(loft([(985,ring(108,-1,44,61)),(1009,ring(109,-2,42,60)),(1025,ring(108,-4,38,51)),(1032,ring(107,0,29,39))]))
+tail = cotton(loft([(632,ring(48,76,65,14)),(639,ring(48,76,73,19)),(737,ring(53,72,70,19)),(830,ring(61,76,67,18)),(925,ring(83,78,59,19)),(989,ring(108,54,44,23)),(1024,ring(106,26,35,21))]))
+trim = border(loft([(654,ring(49,76,73,19)),(657,ring(49,76,74,21)),(681,ring(50,75,73,21)),(684,ring(50,75,72,19))]))
+edge = border(tube([(-13,91,637),(-6,86,735),(6,89,830),(34,93,925),(71,73,989),(79,45,1023),(80,0,1029),(79,-48,1023)],r=7))
+group("pelvis/torso",["coat","neckline","wrap","pallu","gold","fold","shoulder","tail","trim","edge"],pivot=(0,0,690))
+
+upperL = blouse(loft([(820,ring(184,0,34,38)),(830,ring(184,0,38,42)),(859,ring(184,0,38,42)),(919,ring(184,0,42,45)),(979,ring(178,0,47,48)),(1009,ring(168,0,37,38)),(1021,ring(159,0,17,20))]))
+upperR = upperL | scale(-1,1,1)
+bandL = border(loft([(824,ring(184,0,38,42)),(828,ring(184,0,40,44)),(843,ring(184,0,40,44)),(846,ring(184,0,39,43))]))
+bandR = bandL | scale(-1,1,1)
+armL = skin(loft([(755,ring(184,0,16,18)),(774,ring(184,0,29,32)),(834,ring(184,0,31,34))]))
+armR = armL | scale(-1,1,1)
+group("pelvis/torso/shoulderL",["upperL","bandL","armL"],pivot=(184,0,985))
+group("pelvis/torso/shoulderR",["upperR","bandR","armR"],pivot=(-184,0,985))
+lowerL = skin(loft([(584,ring(184,0,20,21)),(609,ring(184,0,23,24)),(723,ring(184,0,31,34)),(777,ring(184,0,30,33)),(804,ring(184,0,22,24)),(812,ring(184,0,12,15))]))
+lowerR = lowerL | scale(-1,1,1)
+cuffL = border(loft([(605,ring(184,0,25,26)),(609,ring(184,0,29,30)),(614,ring(184,0,29,30)),(618,ring(184,0,26,27)),(624,ring(184,0,29,30)),(630,ring(184,0,29,30)),(633,ring(184,0,25,26))]))
+cuffR = cuffL | scale(-1,1,1)
+group("pelvis/torso/shoulderL/elbowL",["lowerL","cuffL"],pivot=(184,0,785))
+group("pelvis/torso/shoulderR/elbowR",["lowerR","cuffR"],pivot=(-184,0,785))
+
+# Closely spaced folds fan out from the tucked waist toward the front of the hem.
+def fan(w,d,f) = [((w+2*cos(i*pi/2))*sin(i*pi/40),-(d+f*cos(i*pi/2)*(0.6+0.4*cos(i*pi/40)))*cos(i*pi/40)) for i in range(80)]
+pleats = cotton(loft([(133,fan(151,89,7)),(146,fan(155,92,7)),(196,fan(151,89,7)),(251,fan(147,86,7)),(288,fan(145,85,7)),(325,fan(143,84,6)),(362,fan(141,83,6)),(412,fan(140,82,6)),(468,fan(139,82,5)),(518,fan(137,83,5)),(563,fan(134,85,4)),(609,fan(129,79,3)),(648,fan(121,73,2))]))
+hem = border(loft([(131,fan(151,89,7)),(137,fan(157,94,7)),(166,fan(156,93,7)),(169,fan(153,90,7))]))
+selvedge = piping(loft([(142,fan(157,94,7)),(144,fan(158,95,7)),(150,fan(158,95,7)),(152,fan(157,94,7))]))
+group("pelvis/drape",["pleats","hem","selvedge"],pivot=(0,0,575))
+shinL = skin(loft([(72,ring(66,0,23,25)),(88,ring(66,0,25,27)),(201,ring(66,0,30,32))]))
+shinR = shinL | scale(-1,1,1)
+group("pelvis/hipL/kneeL",["shinL"],pivot=(66,0,325))
+group("pelvis/hipR/kneeR",["shinR"],pivot=(-66,0,325))

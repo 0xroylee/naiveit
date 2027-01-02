@@ -1,0 +1,10 @@
+# Rounded blocks separated by recessed mortar and a raised ochre cat's eye.
+units("mm")
+smooth(41)
+def block(d) = box(461,d,194) | bevel(all,33,segs=2)
+stripe = block(1152) | mat("sun",color=(1,0.72,0.2))
+stone = block(1186) | move(0,1200,0) | mat("ink",color=(0.09,0.14,0.28))
+mortar = box(402,2361,128) | move(0,600,-19) | mat("grout",color=(0.5,0.34,0.21))
+reflector = box(201,220,46) | bevel(all,17,segs=2) | move(0,1210,101) | mat("cream",color=(1,0.89,0.57))
+# A thin raised rim around the reflector. Keep the undercut in shade.
+socket = box(248,267,29) | bevel(all,12,segs=2) | move(0,1210,95) | mat("rim",color=(0.57,0.3,0.12))

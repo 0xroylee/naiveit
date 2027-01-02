@@ -1,8 +1,8 @@
-import { Mesh, MeshStandardMaterial, type Object3D } from 'three'
+import { Mesh, type Object3D } from 'three'
 import { loadBiped, readRecipe, type loadPart } from './character'
 import { isQuadruped } from './dimensions'
 import { isStyle, styles, styleLabels } from './styles'
-import { browserSculpt, sourceParts } from './browser-sculpt'
+import { browserSculpt, sourceParts, surface } from './browser-sculpt'
 import { renderProof } from './proof'
 import localRecipe from './recipe.json'
 
@@ -12,25 +12,6 @@ declare global {
     naiveitProof: typeof renderProof
     naiveitBrowser: typeof generate
   }
-}
-
-function surface(mesh: Mesh) {
-  const { geometry, material } = mesh
-  if (!(material instanceof MeshStandardMaterial)) throw Error('Unsupported material on ' + mesh.name)
-  const points = geometry.getAttribute('position')
-  const paint = material.vertexColors && geometry.getAttribute('color')
-  const { r, g, b } = material.color
-  const positions: number[] = []
-  const colors: number[] = []
-  for (let i = 0; i < points.count; i++) {
-    positions.push(points.getX(i), points.getY(i), points.getZ(i))
-    if (paint) colors.push(r * paint.getX(i), g * paint.getY(i), b * paint.getZ(i))
-    else colors.push(r, g, b)
-  }
-  const indices = geometry.index
-    ? Array.from(geometry.index.array)
-    : Array.from({ length: points.count }, (_, i) => i)
-  return { positions, indices, colors, material: material.name, roughness: material.roughness }
 }
 
 export type SculptNode = {
@@ -135,6 +116,9 @@ async function sculptFromSource(selection: string | null) {
   }
 }
 
+// These parts load only when the recipe selects one of them.
+const fullParts = ['woman-face', 'low-bun', 'kurta', 'sari']
+
 async function sculpt(selection: string | null, load: typeof loadPart) {
   if (isQuadruped(localRecipe)) {
     const { loadTerrier, terrierPose } = await import('./quadruped-view')
@@ -144,7 +128,12 @@ async function sculpt(selection: string | null, load: typeof loadPart) {
     return { recipe: localRecipe, nodes: assembly(actor.model) }
   }
   const recipe = { ...readRecipe(selection), defaultActor: 'biped' }
-  const actor = await loadBiped({ load, propActions: recipe.head === 'bartender-face' })
+  const actor = await loadBiped({
+    load,
+    propActions: recipe.head === 'bartender-face',
+    fullWardrobe:
+      fullParts.includes(recipe.head) || fullParts.includes(recipe.hair) || fullParts.includes(recipe.outfit),
+  })
   actor.pose(0, 'rest', recipe)
   // Studio mirrors gaze onto a second portrait at runtime. In the standalone
   // puppet the canonical controls must move the visible features directly.

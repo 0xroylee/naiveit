@@ -94,7 +94,7 @@ export async function terrierSheet(recipe: QuadrupedRecipe) {
 
 export async function sheet(compare: boolean, selection: ReturnType<typeof readRecipe>) {
   const recipe = selection
-  const actor = await loadBiped({ propActions: recipe.head === 'bartender-face' })
+  const actor = await loadBiped({ propActions: recipe.head === 'bartender-face', fullWardrobe: true })
   const { scene, renderer, camera, ctx, finish } = proof()
   scene.add(actor.model)
   function view(label: string, x: number, y: number, angle: number, action: Action = 'rest', zoom = 1) {

@@ -127,6 +127,34 @@
       "source": "art/dog.sculta",
       "archetype": "quadruped",
       "finish": "painted-wood"
+    },
+    {
+      "id": "woman-face",
+      "slot": "head",
+      "source": "art/woman-face.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "low-bun",
+      "slot": "hair",
+      "source": "art/low-bun.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "kurta",
+      "slot": "outfit",
+      "source": "art/kurta.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "sari",
+      "slot": "outfit",
+      "source": "art/sari.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
     }
   ],
   "presets": {

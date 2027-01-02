@@ -26,7 +26,7 @@ const { cos, sin, PI } = Math
 
 // The editor normally coalesces rapid cap changes. Queue the source files
 // instead so all parts of the assembly reach the same WebAssembly worker.
-export function sourceParts() {
+export function sourceParts(extra: Record<string, string> = {}) {
   const sources = import.meta.glob<string>('../art/*.sculta', {
     query: '?raw',
     import: 'default',
@@ -37,21 +37,49 @@ export function sourceParts() {
     new URL(wasmUrl, document.baseURI).href,
   )
   const loader = new GLTFLoader()
+  // Each cast member needs its own mutable joints, paint and cloth. Only
+  // the compiled bytes are shared, never a parsed scene.
+  const compiled = new Map<string, Promise<Uint8Array>>()
   let queue = Promise.resolve()
   function load(id: string) {
-    const job = queue.then(() => carver.carve(sources['../art/' + id + '.sculta']))
-    queue = job.then(
-      () => undefined,
-      () => undefined,
-    )
+    let job = compiled.get(id)
+    if (!job) {
+      const path = '../art/' + id + '.sculta'
+      job = queue.then(() => carver.carve(extra[path] ?? sources[path]))
+      compiled.set(id, job)
+      queue = job.then(
+        () => undefined,
+        () => undefined,
+      )
+    }
     return job.then((bytes) => loader.parseAsync(bytes.slice().buffer, ''))
   }
   return { load, dispose: carver.dispose }
 }
 
+export function surface(mesh: Mesh) {
+  const { geometry } = mesh
+  const material = mesh.material as MeshStandardMaterial
+  if (!material.isMeshStandardMaterial) throw Error('Unsupported material on ' + mesh.name)
+  const points = geometry.getAttribute('position')
+  const paint = material.vertexColors && geometry.getAttribute('color')
+  const { r, g, b } = material.color
+  const positions: number[] = []
+  const colors: number[] = []
+  for (let i = 0; i < points.count; i++) {
+    positions.push(points.getX(i), points.getY(i), points.getZ(i))
+    if (paint) colors.push(r * paint.getX(i), g * paint.getY(i), b * paint.getZ(i))
+    else colors.push(r, g, b)
+  }
+  const indices = geometry.index
+    ? Array.from(geometry.index.array)
+    : Array.from({ length: points.count }, (_, i) => i)
+  return { positions, indices, colors, material: material.name, roughness: material.roughness }
+}
+
 // A repeating pigment and relief tile shared by the entire puppet. Bake both
 // into the GLB so a game can use ordinary glTF materials without our shaders.
-function pigment(style: Style) {
+export function pigment(style: Style) {
   const size = 512
   const height = new Float32Array(size * size)
   let seed = 941
@@ -203,7 +231,7 @@ function rimWear(geometry: BufferGeometry, points: Vector3[], corners: number[])
   return wear
 }
 
-function carve(name: string, guide: Surface, style: Style) {
+export function carve(name: string, guide: Surface, style: Style) {
   const clay = style === 'clay'
   const felt = style === 'felt'
   const toy = style === 'vintage-toy'

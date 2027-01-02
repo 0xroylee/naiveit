@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test'
-import { Mesh, Matrix4, type Object3D, Raycaster, Vector3 } from 'three'
+import { Box3, Mesh, Matrix4, type Object3D, Raycaster, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindBuild, coatOutline, type BuildSizes } from '../src/build'
 import { loadBiped, type Action } from '../src/character'
@@ -401,3 +401,65 @@ for (const corner of corners)
     () => clearances('courier-coat', 1, corner, true),
     60000,
   )
+
+function visible(model: Object3D, name: string) {
+  const matches: Mesh[] = []
+  model.traverseVisible((node) => {
+    if (node instanceof Mesh && node.name === name) matches.push(node)
+  })
+  expect(matches).toHaveLength(1)
+  return matches[0]
+}
+const hem = (model: Object3D) => new Box3().setFromObject(visible(model, 'hem'), true)
+
+test('a seated clone keeps its own hem above the shoes while the original walks or changes outfit', async () => {
+  const actor = await studio()
+  const options = {
+    ...recipe,
+    ...sizes,
+    cap: false,
+    satchel: false,
+    parcel: false,
+    head: 'woman-face',
+    hair: 'low-bun',
+  }
+  for (const outfit of ['kurta', 'sari']) {
+    for (const build of [0, 1]) {
+      const settings = { ...options, outfit, build }
+      actor.pose(0, 'rest', settings)
+      actor.model.updateMatrixWorld(true)
+      const standing = hem(actor.model)
+      const seated = actor.model.clone()
+      const cloth = actor.bindDrapeClone(seated)!
+      for (const side of ['L', 'R']) {
+        seated.getObjectByName('hip' + side)!.rotation.set(-Math.PI / 2, 0, 0)
+        seated.getObjectByName('knee' + side)!.rotation.set(Math.PI / 2, 0, 0)
+        seated.getObjectByName('foot' + side)!.rotation.set(0, 0, 0)
+      }
+      seated.updateMatrixWorld(true)
+      cloth.fit()
+      const lap = hem(seated)
+      expect(lap.getCenter(new Vector3()).z).toBeGreaterThan(standing.getCenter(new Vector3()).z + 0.05)
+      expect(hem(actor.model)).toEqual(standing)
+      for (const model of [actor.model, seated]) {
+        for (const side of ['L', 'R']) {
+          const shoe = new Box3().setFromObject(visible(model, 'shoe' + side), true)
+          expect(hem(model).min.y).toBeGreaterThan(shoe.max.y)
+        }
+      }
+      actor.pose(0, 'walk', settings)
+      expect(hem(actor.model).max.y).toBeGreaterThan(standing.max.y)
+      actor.pose(0, 'rest', {
+        ...recipe,
+        ...sizes,
+        outfit: 'courier-coat',
+        head: 'courier-face',
+        hair: 'side-part',
+      })
+      expect(hem(seated)).toEqual(lap)
+      expect(visible(actor.model, 'courierCoat')).toBeDefined()
+      cloth.dispose()
+    }
+  }
+  actor.dispose()
+})

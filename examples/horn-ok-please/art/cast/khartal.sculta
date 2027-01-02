@@ -1,0 +1,12 @@
+# One clapper per hand, with a narrow handle and two pairs of brass discs.
+units("mm")
+smooth(24)
+def pad(w,h,r,z) = extrude2d(rect2d(w,h,r=r,segs=3),-10,10) | rotate(90,0,0) | move(0,0,z)
+def brass(g) = g | mat("brass",color=(0.97,0.7,0.21),roughness=0.55)
+def disc(y,z) = sphere(1,segs=12,rings=6) | scale(22,5,22) | move(0,y,z)
+handle = pad(23,121,9,4) | mat("teak",color=(0.48,0.21,0.09))
+blade = pad(59,124,16,103) | mat("lac",color=(0.74,0.15,0.08))
+top = brass(disc(-11,130))
+bottom = brass(disc(-11,76))
+backTop = brass(disc(11,130))
+backBottom = brass(disc(11,76))

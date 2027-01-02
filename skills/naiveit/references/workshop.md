@@ -21,6 +21,30 @@ For a wire fox terrier, run `naiveit character create rex --base terrier`. In `r
 3. For a missing detail, edit the matching Sculta source in the project. Keep named pivots, socket names and attachment points. Follow the existing contours for a tapered coat, rounded cheeks and raised brows. Reserve relief for details visible in silhouette. Rebuild through the project's art script.
 4. Preserve the painted grain in `src/paint.ts`. Start with muted teal #497C76, ivory #DECBA5, charcoal #252729, ochre #B18A43 and sparing oxide red #8B3930. Keep highlights broad on matte wood. Check the same figure under neutral lighting before changing pigment.
 
+## Dress a biped
+
+In Cast, choose Head, Hair and Outfit independently. In `src/recipe.json`, set `outfit` to `kurta` for a teal tunic and ivory trousers or `sari` for a pleated red sari with a gold border. Try `"head": "woman-face"` and `"hair": "low-bun"` with either outfit. Set `cap` to `false` to show the centre part. Check the hem in Stride and the sleeves in Grip on the character sheet.
+
+For a custom seated pose in Three.js, load the extra parts with `loadBiped({ fullWardrobe: true })`. Serve `kurta.glb`, `sari.glb`, `woman-face.glb` and `low-bun.glb` alongside the original models. Call `actor.refitDrape()` after moving the hips, knees or torso by hand. Studio's actions already fit the cloth on each pose.
+
+### Keep poses independent in a crowd
+
+Three.js shares geometry when you clone a model. Pose one source per recipe and keep its build and finish fixed. For each distinct leg pose, give the clone its own moving cloth before editing the joints.
+
+```ts
+actor.pose(0, 'rest', recipe)
+const seated = actor.model.clone()
+const cloth = actor.bindDrapeClone(seated)
+for (const side of ['L', 'R']) {
+  seated.getObjectByName('hip' + side)!.rotation.set(-Math.PI / 2, 0, 0)
+  seated.getObjectByName('knee' + side)!.rotation.set(Math.PI / 2, 0, 0)
+  seated.getObjectByName('foot' + side)!.rotation.set(0, 0, 0)
+}
+cloth?.fit()
+```
+
+Use separate standing and seated templates with `rigidBatch`. Fit each once before registering it and keep its cloth fixed. Each snapshot records transforms and shares the template's geometry. For a jump with changing leg angles, draw a separate clone and call its own `cloth?.fit()` after each pose. Use ordinary draws if the batch rejects a hierarchy. When retiring a clone, call `cloth?.dispose()` after its last draw. Keep the source alive until all clones are finished.
+
 ## Fit another head
 
 For a bartender, run `naiveit character create barman --base attendant` from the parent folder. In `barman/src/recipe.json`, set `"head": "bartender-face"` and `"cap": true`. Enter `barman` and run `naiveit character inspect barman`. Check that the eyes track the same point after switching heads and the cap clears the brow.
